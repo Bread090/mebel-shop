@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Контакты - MebelStyle</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: #ffffff; color: #1e1e2a; line-height: 1.5; }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+        .header { background: #ffffff; box-shadow: 0 2px 15px rgba(0,0,0,0.03); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid #eeeef0; }
+        .navbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 16px 0; gap: 20px; }
+        .logo { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; color: #2c3e2f; text-decoration: none; }
+        .logo span { color: #b87c4f; }
+        .nav-links { display: flex; gap: 32px; align-items: center; flex-wrap: wrap; margin-left: auto; }
+        .nav-links a { text-decoration: none; color: #2d2f36; font-weight: 500; transition: color 0.2s; }
+        .nav-links a:hover, .nav-links a.active { color: #b87c4f; }
+        .cart-icon { position: relative; font-size: 22px; color: #2d2f36; }
+        .cart-count { position: absolute; top: -8px; right: -12px; background: #b87c4f; color: white; font-size: 11px; font-weight: bold; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .mobile-menu-btn { display: none; font-size: 24px; background: none; border: none; cursor: pointer; }
+
+        .page-title { font-size: 36px; font-weight: 700; margin: 48px 0 16px; text-align: center; }
+        .contacts-grid { display: flex; gap: 40px; flex-wrap: wrap; margin: 48px 0 60px; }
+        .contacts-info { flex: 1; background: #faf8f4; border-radius: 24px; padding: 32px; }
+        .contacts-info h2 { font-size: 24px; margin-bottom: 24px; }
+        .contact-item { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+        .contact-item i { font-size: 24px; color: #b87c4f; width: 40px; text-align: center; }
+        .contact-item p { font-size: 16px; }
+        .contact-item a { color: #2c3e2f; text-decoration: none; }
+        .contact-item a:hover { text-decoration: underline; }
+        .social-links { margin-top: 32px; display: flex; gap: 16px; }
+        .social-links a { background: #2c3e2f; color: white; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; transition: 0.2s; }
+        .social-links a:hover { background: #b87c4f; transform: translateY(-3px); }
+
+        .contact-form { flex: 1; background: #faf8f4; border-radius: 24px; padding: 32px; }
+        .contact-form h2 { font-size: 24px; margin-bottom: 24px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; }
+        .form-group input, .form-group textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 12px; font-family: inherit; font-size: 16px; }
+        .btn-submit { background: #2c3e2f; color: white; border: none; padding: 14px 28px; border-radius: 40px; font-weight: 600; cursor: pointer; width: 100%; font-size: 16px; }
+        .btn-submit:hover { background: #1f2c21; }
+
+        .map-container { margin: 40px 0; border-radius: 24px; overflow: hidden; height: 350px; }
+        .map-container iframe { width: 100%; height: 100%; border: 0; }
+
+        .footer { background: #1e1e2a; color: #ccc; padding: 48px 0 24px; margin-top: 60px; }
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px; }
+        .footer h4 { color: white; margin-bottom: 20px; }
+        .footer a { color: #bbb; text-decoration: none; display: block; margin-bottom: 12px; }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; width: 100%; flex-direction: column; align-items: flex-start; gap: 16px; padding: 20px 0; margin-left: 0; }
+            .nav-links.active { display: flex; }
+            .mobile-menu-btn { display: block; }
+            .contacts-grid { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="container">
+        <div class="navbar">
+            <a href="/" class="logo">Mebel<span>Style</span></a>
+            <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+            <div class="nav-links" id="navLinks">
+                <a href="/">Главная</a>
+                <a href="/catalog.html">Каталог</a>
+                <a href="/sales.html">Акции</a>
+                <a href="/contacts.html" class="active">Контакты</a>
+                <a href="/cart.html" class="cart-icon">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span class="cart-count" id="cartCount">0</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main>
+    <div class="container">
+        <h1 class="page-title">Свяжитесь с нами</h1>
+        <p style="text-align: center; color: #666;">Мы всегда рады помочь вам с выбором мебели</p>
+
+        <div class="contacts-grid">
+            <div class="contacts-info">
+                <h2>Наши контакты</h2>
+                <div class="contact-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <p>г. Москва, ул. Тверская, д. 15, ТЦ "Мебельный", 3 этаж</p>
+                </div>
+                <div class="contact-item">
+                    <i class="fas fa-phone-alt"></i>
+                    <p><a href="tel:+74951234567">+7 (495) 123-45-67</a></p>
+                </div>
+                <div class="contact-item">
+                    <i class="fas fa-envelope"></i>
+                    <p><a href="mailto:info@mebelstyle.ru">info@mebelstyle.ru</a></p>
+                </div>
+                <div class="contact-item">
+                    <i class="fas fa-clock"></i>
+                    <p>Пн-Пт: 10:00 – 20:00<br>Сб-Вс: 11:00 – 18:00</p>
+                </div>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-whatsapp"></i></a>
+                    <a href="#"><i class="fab fa-telegram"></i></a>
+                    <a href="#"><i class="fab fa-vk"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+
+            <div class="contact-form">
+                <h2>Напишите нам</h2>
+                <form id="contactForm">
+                    <div class="form-group">
+                        <label>Ваше имя *</label>
+                        <input type="text" id="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email *</label>
+                        <input type="email" id="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Телефон</label>
+                        <input type="tel" id="phone">
+                    </div>
+                    <div class="form-group">
+                        <label>Сообщение *</label>
+                        <textarea id="message" rows="4" required></textarea>
+                    </div>
+                    <button type="submit" class="btn-submit">Отправить сообщение</button>
+                </form>
+                <div id="formMessage" style="margin-top: 16px; text-align: center;"></div>
+            </div>
+        </div>
+
+        <div class="map-container">
+            <iframe src="https://yandex.ru/map-widget/v1/?um=constructor%3A1a2b3c4d5e6f7g8h9i0j&source=constructor" allowfullscreen></iframe>
+            <!-- Можно заменить на реальную карту, например, Яндекс.Карты или Google Maps -->
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div><h4>MebelStyle</h4><p>Современная мебель из массива и экокожи.</p></div>
+            <div><h4>Каталог</h4><a href="/catalog.html?category=divan">Диваны</a><a href="/catalog.html?category=kreslo">Кресла</a><a href="/catalog.html?category=table">Столы</a><a href="/catalog.html?category=cabinet">Шкафы</a></div>
+            <div><h4>Помощь</h4><a href="#">Доставка</a><a href="#">Оплата</a><a href="#">Возврат</a></div>
+            <div><h4>Связь</h4><a href="/contacts.html">Контакты</a></div>
+        </div>
+        <p style="text-align: center; margin-top: 48px;">© 2025 MebelStyle — интернет-магазин мебели</p>
+    </div>
+</footer>
+
+<script>
+    let cart = JSON.parse(localStorage.getItem('furnitureCart')) || [];
+
+    function updateCartCounter() {
+        const totalItems = cart.reduce((sum, item) => sum + (item.quantity || 0), 0);
+        const cartCountSpan = document.getElementById('cartCount');
+        if (cartCountSpan) cartCountSpan.innerText = totalItems;
+        localStorage.setItem('furnitureCart', JSON.stringify(cart));
+    }
+
+    function initMobileMenu() {
+        const btn = document.getElementById('mobileMenuBtn');
+        const nav = document.getElementById('navLinks');
+        if (btn && nav) {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                nav.classList.toggle('active');
+            });
+            document.addEventListener('click', function(event) {
+                if (!nav.contains(event.target) && !btn.contains(event.target)) {
+                    nav.classList.remove('active');
+                }
+            });
+        }
+    }
+
+    // Обработка формы обратной связи
+    const contactForm = document.getElementById('contactForm');
+    if (contactForm) {
+        contactForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const message = document.getElementById('message').value.trim();
+
+            if (!name || !email || !message) {
+                document.getElementById('formMessage').innerHTML = '<span style="color: #e74c3c;">Заполните обязательные поля</span>';
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/contact', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, phone, message })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    document.getElementById('formMessage').innerHTML = '<span style="color: #27ae60;">Спасибо! Мы свяжемся с вами в ближайшее время.</span>';
+                    contactForm.reset();
+                } else {
+                    document.getElementById('formMessage').innerHTML = '<span style="color: #e74c3c;">Ошибка отправки. Попробуйте позже.</span>';
+                }
+            } catch (error) {
+                console.error(error);
+                document.getElementById('formMessage').innerHTML = '<span style="color: #e74c3c;">Ошибка сервера</span>';
+            }
+        });
+    }
+
+    updateCartCounter();
+    initMobileMenu();
+</script>
+</body>
+</html>

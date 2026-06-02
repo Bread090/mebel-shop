@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель - MebelStyle</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f4f6f9; color: #1e1e2a; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        h1 { margin-bottom: 20px; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 30px; border-bottom: 1px solid #ddd; padding-bottom: 10px; }
+        .tab-btn { background: none; border: none; padding: 10px 20px; font-size: 16px; cursor: pointer; border-radius: 8px; }
+        .tab-btn.active { background: #2c3e2f; color: white; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f8f9fa; }
+        .btn { background: #2c3e2f; color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; }
+        .btn-small { padding: 4px 8px; font-size: 12px; }
+        .btn-edit { background: #f39c12; }
+        .btn-danger { background: #c0392b; }
+        .add-product-form { background: white; padding: 20px; border-radius: 16px; margin-bottom: 30px; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px,1fr)); gap: 16px; }
+        .full-width { grid-column: 1 / -1; }
+        .status-badge { padding: 4px 8px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .status-new { background: #e3f2fd; color: #0d47a1; }
+        .status-confirmed { background: #e8f5e9; color: #1b5e20; }
+        .status-delivered { background: #e0f2fe; color: #0c4a6e; }
+        .status-cancelled { background: #ffebee; color: #c62828; }
+        /* Модальное окно */
+        .modal { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; border-radius: 24px; max-width: 600px; width: 90%; padding: 24px; max-height: 85vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        .close { font-size: 28px; cursor: pointer; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: 500; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px; }
+        @media (max-width: 768px) { th, td { font-size: 12px; padding: 8px; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>👑 Административная панель</h1>
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="products">Товары</button>
+        <button class="tab-btn" data-tab="orders">Заказы</button>
+        <button class="tab-btn" data-tab="add">➕ Добавить товар</button>
+    </div>
+
+    <!-- Вкладка товары -->
+    <div id="products-tab" class="tab-content active">
+        <div style="margin-bottom: 20px; display: flex; gap: 10px; align-items: center;">
+            <input type="text" id="searchProduct" placeholder="Поиск по названию..." style="width: 300px;">
+            <button class="btn" id="refreshProducts">Обновить</button>
+        </div>
+        <div style="overflow-x: auto;">
+            <table id="productsTable">
+                <thead>
+                    <tr><th>ID</th><th>Название</th><th>Категория</th><th>Цена</th><th>Кол-во</th><th>Действия</th></tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Вкладка заказы -->
+    <div id="orders-tab" class="tab-content">
+        <div style="margin-bottom: 20px;"><button class="btn" id="refreshOrders">Обновить заказы</button></div>
+        <div style="overflow-x: auto;">
+            <table id="ordersTable">
+                <thead><tr><th>№ заказа</th><th>Дата</th><th>Покупатель</th><th>Телефон</th><th>Сумма</th><th>Статус</th><th>Действие</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Вкладка добавления товара -->
+    <div id="add-tab" class="tab-content">
+        <div class="add-product-form">
+            <input type="text" id="prodName" placeholder="Название товара *">
+            <input type="number" id="prodPrice" placeholder="Цена *">
+            <input type="number" id="prodOldPrice" placeholder="Старая цена (опционально)">
+            <input type="number" id="prodStock" placeholder="Количество на складе" value="0">
+            <select id="prodCategory"><option value="">Выберите категорию</option></select>
+            <input type="text" id="prodImage" placeholder="URL изображения">
+            <textarea id="prodDesc" placeholder="Описание товара" rows="2" class="full-width"></textarea>
+            <button class="btn full-width" id="saveProductBtn">Сохранить товар</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно редактирования товара -->
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Редактировать товар</h2>
+            <span class="close" onclick="closeEditModal()">&times;</span>
+        </div>
+        <input type="hidden" id="editId">
+        <div class="form-group"><label>Название</label><input type="text" id="editName"></div>
+        <div class="form-group"><label>Цена</label><input type="number" id="editPrice"></div>
+        <div class="form-group"><label>Старая цена</label><input type="number" id="editOldPrice"></div>
+        <div class="form-group"><label>Количество (stock)</label><input type="number" id="editStock"></div>
+        <div class="form-group"><label>Категория</label><select id="editCategory"></select></div>
+        <div class="form-group"><label>URL изображения</label><input type="text" id="editImage"></div>
+        <div class="form-group"><label>Описание</label><textarea id="editDesc" rows="3"></textarea></div>
+        <button class="btn" id="updateProductBtn">Сохранить изменения</button>
+    </div>
+</div>
+
+<script>
+    let categories = [];
+    let currentEditId = null;
+
+    async function authFetch(url, options = {}) {
+        const credentials = btoa('admin:admin123'); // замените, если пароль другой
+        const headers = { 'Authorization': `Basic ${credentials}`, 'Content-Type': 'application/json', ...options.headers };
+        const response = await fetch(url, { ...options, headers });
+        if (response.status === 401) { alert('Требуется авторизация.'); return null; }
+        return response;
+    }
+
+    async function loadProducts() {
+        const response = await authFetch('/api/admin/products');
+        if (response && response.ok) {
+            const products = await response.json();
+            const searchTerm = document.getElementById('searchProduct').value.toLowerCase();
+            const filtered = products.filter(p => p.name.toLowerCase().includes(searchTerm));
+            const tbody = document.querySelector('#productsTable tbody');
+            tbody.innerHTML = '';
+            for (const p of filtered) {
+                const row = tbody.insertRow();
+                row.insertCell(0).innerText = p.id;
+                row.insertCell(1).innerText = p.name;
+                row.insertCell(2).innerText = p.category_key;
+                row.insertCell(3).innerText = p.price.toLocaleString() + ' ₽';
+                row.insertCell(4).innerHTML = `<input type="number" id="stock-${p.id}" value="${p.stock}" style="width:70px" onchange="updateStock(${p.id}, this.value)">`;
+                const actions = row.insertCell(5);
+                const editBtn = document.createElement('button');
+                editBtn.innerText = '✏️ Изменить';
+                editBtn.className = 'btn-small btn-edit';
+                editBtn.style.backgroundColor = '#3498db';
+editBtn.style.color = 'white';
+editBtn.style.border = 'none';
+editBtn.style.padding = '6px 12px';
+editBtn.style.borderRadius = '8px';
+editBtn.style.cursor = 'pointer';
+                editBtn.onclick = () => openEditModal(p);
+                actions.appendChild(editBtn);
+            }
+        }
+    }
+
+    async function updateStock(id, newStock) {
+        // Получаем текущие данные товара, чтобы не потерять остальные поля
+        const response = await authFetch(`/api/admin/products/${id}`);
+        if (response && response.ok) {
+            const product = await response.json();
+            product.stock = parseInt(newStock);
+            const updateRes = await authFetch(`/api/admin/products/${id}`, {
+                method: 'PUT',
+                body: JSON.stringify(product)
+            });
+            if (updateRes && updateRes.ok) alert('Количество обновлено');
+            else alert('Ошибка обновления');
+        }
+    }
+
+    async function openEditModal(product) {
+        currentEditId = product.id;
+        document.getElementById('editId').value = product.id;
+        document.getElementById('editName').value = product.name;
+        document.getElementById('editPrice').value = product.price;
+        document.getElementById('editOldPrice').value = product.old_price || '';
+        document.getElementById('editStock').value = product.stock;
+        document.getElementById('editImage').value = product.image_url || '';
+        document.getElementById('editDesc').value = product.description || '';
+        // Загружаем категории для select
+        if (categories.length === 0) await loadCategoriesForSelect();
+        const catSelect = document.getElementById('editCategory');
+        catSelect.innerHTML = '';
+        categories.forEach(cat => {
+            const option = document.createElement('option');
+            option.value = cat.key;
+            option.textContent = cat.name;
+            if (cat.key === product.category_key) option.selected = true;
+            catSelect.appendChild(option);
+        });
+        document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function closeEditModal() {
+        document.getElementById('editModal').style.display = 'none';
+    }
+
+    document.getElementById('updateProductBtn').onclick = async () => {
+        const updatedProduct = {
+            name: document.getElementById('editName').value,
+            price: parseInt(document.getElementById('editPrice').value),
+            old_price: document.getElementById('editOldPrice').value ? parseInt(document.getElementById('editOldPrice').value) : null,
+            stock: parseInt(document.getElementById('editStock').value),
+            category_key: document.getElementById('editCategory').value,
+            image_url: document.getElementById('editImage').value,
+            description: document.getElementById('editDesc').value
+        };
+        const response = await authFetch(`/api/admin/products/${currentEditId}`, {
+            method: 'PUT',
+            body: JSON.stringify(updatedProduct)
+        });
+        if (response && response.ok) {
+            alert('Товар обновлён');
+            closeEditModal();
+            loadProducts();
+        } else {
+            alert('Ошибка обновления');
+        }
+    };
+
+    async function loadCategoriesForSelect() {
+        const response = await authFetch('/api/admin/categories');
+        if (response && response.ok) {
+            categories = await response.json();
+        }
+    }
+
+    // Заказы
+    async function loadOrders() {
+        const response = await authFetch('/api/admin/orders');
+        if (response && response.ok) {
+            const orders = await response.json();
+            const tbody = document.querySelector('#ordersTable tbody');
+            tbody.innerHTML = '';
+            for (const o of orders) {
+                const row = tbody.insertRow();
+                row.insertCell(0).innerText = o.order_number;
+                row.insertCell(1).innerText = new Date(o.created_at).toLocaleString();
+                row.insertCell(2).innerText = o.full_name;
+                row.insertCell(3).innerText = o.phone;
+                row.insertCell(4).innerText = o.total_amount.toLocaleString() + ' ₽';
+                row.insertCell(5).innerHTML = `<span class="status-badge status-${o.status}">${o.status}</span>`;
+                const select = document.createElement('select');
+                select.innerHTML = `<option value="new">new</option><option value="confirmed">confirmed</option><option value="delivered">delivered</option><option value="cancelled">cancelled</option>`;
+                select.value = o.status;
+                const updateBtn = document.createElement('button');
+                updateBtn.innerText = 'Изменить';
+                updateBtn.className = 'btn-small';
+                updateBtn.onclick = async () => {
+                    const newStatus = select.value;
+                    const res = await authFetch(`/api/admin/orders/${o.id}/status`, { method: 'PUT', body: JSON.stringify({ status: newStatus }) });
+                    if (res && res.ok) loadOrders();
+                    else alert('Ошибка');
+                };
+                const cell = row.insertCell(6);
+                cell.appendChild(select);
+                cell.appendChild(updateBtn);
+            }
+        }
+    }
+
+    // Добавление нового товара
+    document.getElementById('saveProductBtn').addEventListener('click', async () => {
+        const name = document.getElementById('prodName').value;
+        const price = parseInt(document.getElementById('prodPrice').value);
+        const old_price = document.getElementById('prodOldPrice').value ? parseInt(document.getElementById('prodOldPrice').value) : null;
+        const stock = parseInt(document.getElementById('prodStock').value) || 0;
+        const category_key = document.getElementById('prodCategory').value;
+        const image_url = document.getElementById('prodImage').value;
+        const description = document.getElementById('prodDesc').value;
+        if (!name || !price || !category_key) {
+            alert('Заполните название, цену и категорию');
+            return;
+        }
+        const response = await authFetch('/api/admin/products', {
+            method: 'POST',
+            body: JSON.stringify({ name, price, old_price, stock, description, category_key, image_url })
+        });
+        if (response && response.ok) {
+            alert('Товар добавлен');
+            document.getElementById('prodName').value = '';
+            document.getElementById('prodPrice').value = '';
+            document.getElementById('prodOldPrice').value = '';
+            document.getElementById('prodStock').value = '0';
+            document.getElementById('prodCategory').value = '';
+            document.getElementById('prodImage').value = '';
+            document.getElementById('prodDesc').value = '';
+            loadProducts();
+            document.querySelector('.tab-btn[data-tab="products"]').click();
+        } else {
+            alert('Ошибка добавления');
+        }
+    });
+
+    // Переключение вкладок
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const tabId = btn.getAttribute('data-tab');
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(`${tabId}-tab`).classList.add('active');
+            if (tabId === 'products') loadProducts();
+            if (tabId === 'orders') loadOrders();
+            if (tabId === 'add') loadCategoriesForSelect();
+        });
+    });
+
+    document.getElementById('refreshProducts').addEventListener('click', loadProducts);
+    document.getElementById('refreshOrders').addEventListener('click', loadOrders);
+    document.getElementById('searchProduct').addEventListener('input', loadProducts);
+
+    // Загрузка категорий для формы добавления
+    async function loadCategorySelect() {
+        await loadCategoriesForSelect();
+        const select = document.getElementById('prodCategory');
+        select.innerHTML = '<option value="">Выберите категорию</option>';
+        categories.forEach(cat => {
+            const option = document.createElement('option');
+            option.value = cat.key;
+            option.textContent = cat.name;
+            select.appendChild(option);
+        });
+    }
+
+    // Закрытие модалки по клику вне
+    window.onclick = function(event) {
+        const modal = document.getElementById('editModal');
+        if (event.target === modal) closeEditModal();
+    };
+
+    loadProducts();
+    loadCategorySelect();
+</script>
+</body>
+</html>

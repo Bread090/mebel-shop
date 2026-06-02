@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог - MebelStyle</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #ffffff; color: #1e1e2a; line-height: 1.5; }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+        .header { background: #fff; box-shadow: 0 2px 15px rgba(0,0,0,0.03); position: sticky; top:0; z-index:100; border-bottom:1px solid #eeeef0; }
+        .navbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 16px 0; gap:20px; }
+        .logo { font-size:26px; font-weight:700; color:#2c3e2f; text-decoration:none; }
+        .logo span { color:#b87c4f; }
+        .nav-links { display: flex; gap:32px; align-items: center; flex-wrap: wrap; margin-left: auto; }
+        .nav-links a { text-decoration:none; color:#2d2f36; font-weight:500; }
+        .nav-links a:hover, .nav-links a.active { color:#b87c4f; }
+        .cart-icon { position:relative; font-size:22px; color:#2d2f36; }
+        .cart-count { position:absolute; top:-8px; right:-12px; background:#b87c4f; color:white; font-size:11px; font-weight:bold; width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+        .mobile-menu-btn { display:none; font-size:24px; background:none; border:none; cursor:pointer; }
+
+        /* Каталог */
+        .catalog-wrapper { display: flex; gap: 32px; margin: 32px 0 60px; }
+        .filters-sidebar { width: 260px; flex-shrink: 0; background: #faf8f4; padding: 24px; border-radius: 24px; height: fit-content; position: sticky; top: 100px; }
+        .filter-group { margin-bottom: 28px; }
+        .filter-group h3 { font-size: 18px; margin-bottom: 12px; }
+        .price-range { display: flex; gap: 8px; margin-top: 8px; }
+        .price-range input { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 8px; }
+        .apply-filters, .clear-filters { width: 100%; margin-top: 8px; background: #2c3e2f; color: white; border: none; padding: 10px; border-radius: 40px; cursor: pointer; }
+        .clear-filters { background: transparent; border: 1px solid #b87c4f; color: #b87c4f; }
+        .products-area { flex: 1; }
+        .sort-bar { display: flex; justify-content: space-between; margin-bottom: 24px; align-items: center; flex-wrap: wrap; gap: 16px; }
+        .sort-select { padding: 8px 16px; border-radius: 40px; border: 1px solid #ddd; }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 32px; margin-bottom: 40px; }
+        .product-card { background: white; border-radius: 24px; overflow: hidden; transition: 0.2s; border: 1px solid #efede9; padding-bottom: 20px; cursor: pointer; }
+        .product-card:hover { transform: translateY(-6px); box-shadow: 0 20px 30px -12px rgba(0,0,0,0.1); border-color: #ddd8cf; }
+        .product-img { width: 100%; height: 240px; object-fit: cover; background: #f3f0ea; }
+        .product-info { padding: 16px 16px 8px; }
+        .product-title { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+        .product-price { font-weight: 700; color: #b87c4f; font-size: 20px; margin: 8px 0; }
+        .old-price { text-decoration: line-through; color: #8f8f9a; font-size: 14px; margin-left: 10px; }
+        .add-to-cart { background: #f4f2ef; border: none; width: calc(100% - 32px); margin: 8px 16px 0; padding: 12px; border-radius: 40px; font-weight: 600; cursor: pointer; }
+        .add-to-cart:hover { background: #2c3e2f; color: white; }
+        .pagination { display: flex; justify-content: center; gap: 8px; margin: 40px 0; }
+        .page-btn { padding: 8px 14px; border: 1px solid #ddd; background: white; border-radius: 8px; cursor: pointer; }
+        .page-btn.active { background: #2c3e2f; color: white; }
+        .footer { background: #1e1e2a; color: #ccc; padding: 48px 0 24px; margin-top: 60px; }
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 32px; }
+        .footer a { color: #bbb; text-decoration: none; display: block; margin-bottom: 12px; }
+        /* Модальное окно */
+        .product-modal { display: none; position: fixed; z-index: 1000; left:0; top:0; width:100%; height:100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; }
+        .modal-content-product { background: white; max-width: 600px; width: 90%; border-radius: 24px; overflow: hidden; position: relative; }
+        .modal-img { width: 100%; height: 320px; object-fit: cover; }
+        .modal-body { padding: 24px; }
+        .close-modal { position: absolute; top: 16px; right: 20px; font-size: 32px; cursor: pointer; background: white; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+        @media (max-width: 768px) {
+            .catalog-wrapper { flex-direction: column; }
+            .filters-sidebar { width: 100%; position: static; }
+            .nav-links { display: none; width: 100%; flex-direction: column; margin-left: 0; }
+            .nav-links.active { display: flex; }
+            .mobile-menu-btn { display: block; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="container">
+        <div class="navbar">
+            <a href="/" class="logo">Mebel<span>Style</span></a>
+            <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+            <div class="nav-links" id="navLinks">
+                <a href="/">Главная</a>
+                <a href="/catalog.html" class="active">Каталог</a>
+                <a href="/sales.html">Акции</a>
+                <a href="/contacts.html">Контакты</a>
+                <a href="/cart.html" class="cart-icon">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span class="cart-count" id="cartCount">0</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main>
+    <div class="container">
+        <div class="catalog-wrapper">
+            <aside class="filters-sidebar">
+                <div class="filter-group">
+                    <h3>Категории</h3>
+                    <div id="categoryFilters"></div>
+                </div>
+                <div class="filter-group">
+                    <h3>Цена, ₽</h3>
+                    <div class="price-range">
+                        <input type="number" id="minPrice" placeholder="от">
+                        <input type="number" id="maxPrice" placeholder="до">
+                    </div>
+                </div>
+                <button class="apply-filters" id="applyFiltersBtn">Применить</button>
+                <button class="clear-filters" id="clearFiltersBtn">Сбросить</button>
+            </aside>
+            <div class="products-area">
+                <div class="sort-bar">
+                    <div id="productsCount">Найдено товаров: 0</div>
+                    <select id="sortSelect" class="sort-select">
+                        <option value="default">По умолчанию</option>
+                        <option value="price_asc">Цена по возрастанию</option>
+                        <option value="price_desc">Цена по убыванию</option>
+                        <option value="name_asc">Название (А-Я)</option>
+                    </select>
+                </div>
+                <div id="productsContainer" class="products-grid"></div>
+                <div id="paginationContainer" class="pagination"></div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div><h4>MebelStyle</h4><p>Современная мебель</p></div>
+            <div><h4>Каталог</h4><a href="/catalog.html?category=divan">Диваны</a><a href="/catalog.html?category=kreslo">Кресла</a></div>
+            <div><h4>Помощь</h4><a href="#">Доставка</a><a href="#">Оплата</a></div>
+        </div>
+        <p style="text-align:center; margin-top:48px;">© 2025 MebelStyle</p>
+    </div>
+</footer>
+
+<!-- Модальное окно -->
+<div id="productModal" class="product-modal" onclick="closeProductModal(event)">
+    <div class="modal-content-product" onclick="event.stopPropagation()">
+        <span class="close-modal" onclick="closeProductModal()">&times;</span>
+        <img id="modalImg" class="modal-img" src="" alt="">
+        <div class="modal-body">
+            <h2 id="modalTitle"></h2>
+            <div class="product-price" id="modalPrice"></div>
+            <div id="modalDesc" style="margin: 16px 0; line-height:1.5;"></div>
+            <button id="modalAddToCartBtn" class="add-to-cart" style="width:100%">В корзину</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let allProducts = [];
+    let filteredProducts = [];
+    let currentPage = 1;
+    const itemsPerPage = 9;
+    let cart = JSON.parse(localStorage.getItem('furnitureCart')) || [];
+
+    // Загрузка товаров
+    async function loadData() {
+        try {
+            const res = await fetch('/api/products');
+            allProducts = await res.json();
+            applyFiltersAndRender();
+            renderCategoryFilters();
+        } catch(e) { console.error(e); }
+    }
+
+    function renderCategoryFilters() {
+        const container = document.getElementById('categoryFilters');
+        if (!container) return;
+        const cats = [...new Map(allProducts.map(p => [p.category_key, p.category_key])).keys()];
+        let html = `<label><input type="radio" name="catFilter" value="" checked> Все</label><br>`;
+        cats.forEach(key => {
+            html += `<label><input type="radio" name="catFilter" value="${key}"> ${key === 'divan' ? 'Диваны' : key === 'kreslo' ? 'Кресла' : key === 'table' ? 'Столы' : key === 'cabinet' ? 'Шкафы' : key === 'mattress' ? 'Матрасы' : key}</label><br>`;
+        });
+        container.innerHTML = html;
+    }
+
+    function applyFiltersAndRender() {
+        const selectedCat = document.querySelector('input[name="catFilter"]:checked')?.value || '';
+        const minPrice = parseInt(document.getElementById('minPrice').value) || 0;
+        const maxPrice = parseInt(document.getElementById('maxPrice').value) || Infinity;
+        const sort = document.getElementById('sortSelect').value;
+
+        filteredProducts = allProducts.filter(p => {
+            if (selectedCat && p.category_key !== selectedCat) return false;
+            if (p.price < minPrice) return false;
+            if (maxPrice !== Infinity && p.price > maxPrice) return false;
+            return true;
+        });
+
+        if (sort === 'price_asc') filteredProducts.sort((a,b)=>a.price-b.price);
+        else if (sort === 'price_desc') filteredProducts.sort((a,b)=>b.price-a.price);
+        else if (sort === 'name_asc') filteredProducts.sort((a,b)=>a.name.localeCompare(b.name));
+        else filteredProducts.sort((a,b)=>a.id-b.id);
+
+        document.getElementById('productsCount').innerText = `Найдено товаров: ${filteredProducts.length}`;
+        currentPage = 1;
+        renderProducts();
+        renderPagination();
+    }
+
+    function renderProducts() {
+        const start = (currentPage-1)*itemsPerPage;
+        const end = start+itemsPerPage;
+        const pageProducts = filteredProducts.slice(start, end);
+        const container = document.getElementById('productsContainer');
+        if (!container) return;
+        if (pageProducts.length === 0) {
+            container.innerHTML = '<p>Товаров нет</p>';
+            return;
+        }
+        container.innerHTML = pageProducts.map(p => {
+            const inStock = p.stock > 0;
+            return `
+                <div class="product-card" data-id="${p.id}">
+                    <img class="product-img" src="${p.image_url}" alt="${p.name}">
+                    <div class="product-info">
+                        <div class="product-title">${p.name}</div>
+                        <div class="product-price">${p.price.toLocaleString()} ₽ ${p.old_price ? `<span class="old-price">${p.old_price.toLocaleString()} ₽</span>` : ''}</div>
+                        <div style="font-size:13px; color:${inStock?'#2c3e2f':'#c0392b'}">${inStock ? `В наличии: ${p.stock}` : 'Нет в наличии'}</div>
+                    </div>
+                    <button class="add-to-cart" data-id="${p.id}" ${!inStock ? 'disabled style="opacity:0.5"' : ''}>${inStock ? 'В корзину' : 'Нет в наличии'}</button>
+                </div>
+            `;
+        }).join('');
+
+        // Клик на карточку (открыть модалку)
+        document.querySelectorAll('.product-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                if (e.target.closest('.add-to-cart')) return;
+                const id = parseInt(card.dataset.id);
+                openProductModal(id);
+            });
+        });
+        // Клик на кнопку "В корзину"
+        document.querySelectorAll('.add-to-cart:not([disabled])').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                addToCart(parseInt(btn.dataset.id));
+            });
+        });
+    }
+
+    function renderPagination() {
+        const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+        const container = document.getElementById('paginationContainer');
+        if (!container || totalPages <= 1) { if(container) container.innerHTML = ''; return; }
+        let html = '';
+        for (let i=1; i<=totalPages; i++) {
+            html += `<button class="page-btn ${i===currentPage?'active':''}" data-page="${i}">${i}</button>`;
+        }
+        container.innerHTML = html;
+        document.querySelectorAll('.page-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentPage = parseInt(btn.dataset.page);
+                renderProducts();
+                renderPagination();
+                window.scrollTo({top:300, behavior:'smooth'});
+            });
+        });
+    }
+
+    function addToCart(productId) {
+        const product = allProducts.find(p => p.id === productId);
+        if (!product || product.stock <= 0) { alert('Товар недоступен'); return; }
+        let existing = cart.find(i => i.id === productId);
+        let newQty = existing ? existing.quantity + 1 : 1;
+        if (newQty > product.stock) {
+            alert(`Нельзя добавить больше ${product.stock} шт.`);
+            return;
+        }
+        if (existing) existing.quantity = newQty;
+        else cart.push({ id: product.id, name: product.name, price: product.price, quantity: 1, img: product.image_url });
+        localStorage.setItem('furnitureCart', JSON.stringify(cart));
+        updateCartCounter();
+        alert(`✅ ${product.name} добавлен (${newQty} шт.)`);
+    }
+
+    function updateCartCounter() {
+        const total = cart.reduce((s,i)=>s+i.quantity,0);
+        document.getElementById('cartCount').innerText = total;
+    }
+
+    // Модальное окно
+    function openProductModal(id) {
+        const product = allProducts.find(p => p.id === id);
+        if (!product) return;
+        document.getElementById('modalImg').src = product.image_url;
+        document.getElementById('modalTitle').innerText = product.name;
+        document.getElementById('modalPrice').innerHTML = `${product.price.toLocaleString()} ₽ ${product.old_price ? `<span class="old-price">${product.old_price.toLocaleString()} ₽</span>` : ''}`;
+        document.getElementById('modalDesc').innerText = product.description || 'Описание отсутствует';
+        const modalBtn = document.getElementById('modalAddToCartBtn');
+        if (product.stock <= 0) {
+            modalBtn.disabled = true;
+            modalBtn.innerText = 'Нет в наличии';
+        } else {
+            modalBtn.disabled = false;
+            modalBtn.innerText = 'В корзину';
+            modalBtn.onclick = () => { addToCart(id); closeProductModal(); };
+        }
+        document.getElementById('productModal').style.display = 'flex';
+    }
+
+    function closeProductModal(event) {
+        const modal = document.getElementById('productModal');
+        if (event && event.target !== modal && !event.target.closest('.close-modal')) return;
+        modal.style.display = 'none';
+    }
+
+    document.getElementById('applyFiltersBtn').addEventListener('click', () => applyFiltersAndRender());
+    document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+        document.getElementById('minPrice').value = '';
+        document.getElementById('maxPrice').value = '';
+        const allRadio = document.querySelector('input[name="catFilter"][value=""]');
+        if (allRadio) allRadio.checked = true;
+        applyFiltersAndRender();
+    });
+    document.getElementById('sortSelect').addEventListener('change', () => applyFiltersAndRender());
+
+    function initMobileMenu() {
+        const btn = document.getElementById('mobileMenuBtn');
+        const nav = document.getElementById('navLinks');
+        if (btn && nav) btn.addEventListener('click', () => nav.classList.toggle('active'));
+    }
+
+    loadData();
+    initMobileMenu();
+    updateCartCounter();
+</script>
+</body>
+</html>

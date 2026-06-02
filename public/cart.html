@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Корзина - MebelStyle</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #ffffff; color: #1e1e2a; }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+        .header { background: #fff; box-shadow: 0 2px 15px rgba(0,0,0,0.03); position: sticky; top:0; z-index:100; border-bottom:1px solid #eeeef0; }
+        .navbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 16px 0; gap:20px; }
+        .logo { font-size:26px; font-weight:700; color:#2c3e2f; text-decoration:none; }
+        .logo span { color:#b87c4f; }
+        .nav-links { display: flex; gap:32px; align-items: center; flex-wrap: wrap; margin-left: auto; }
+        .nav-links a { text-decoration:none; color:#2d2f36; font-weight:500; }
+        .nav-links a:hover, .nav-links a.active { color:#b87c4f; }
+        .cart-icon { position:relative; font-size:22px; color:#2d2f36; }
+        .cart-count { position:absolute; top:-8px; right:-12px; background:#b87c4f; color:white; font-size:11px; font-weight:bold; width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+        .mobile-menu-btn { display:none; font-size:24px; background:none; border:none; cursor:pointer; }
+        .cart-container { margin:48px 0; }
+        .cart-title { font-size:32px; font-weight:600; margin-bottom:32px; }
+        .cart-grid { display:flex; gap:40px; flex-wrap:wrap; }
+        .cart-items { flex:2; background:#faf8f4; border-radius:24px; padding:24px; }
+        .cart-item { display:flex; gap:20px; padding:20px 0; border-bottom:1px solid #e2ddd4; flex-wrap:wrap; align-items:center; }
+        .cart-item-img { width:100px; height:100px; object-fit:cover; border-radius:16px; background:#f0ede8; }
+        .cart-item-info { flex:2; }
+        .cart-item-title { font-size:18px; font-weight:600; margin-bottom:8px; }
+        .cart-item-price { color:#b87c4f; font-weight:700; font-size:18px; }
+        .cart-item-actions { display:flex; align-items:center; gap:12px; margin-top:12px; }
+        .quantity-btn { background:white; border:1px solid #ddd; width:32px; height:32px; border-radius:50%; cursor:pointer; font-weight:bold; }
+        .quantity-btn:hover { background:#2c3e2f; color:white; border-color:#2c3e2f; }
+        .item-quantity { font-size:16px; font-weight:500; min-width:30px; text-align:center; }
+        .remove-btn { background:none; border:none; color:#c00; cursor:pointer; font-size:20px; margin-left:16px; }
+        .cart-summary { flex:1; background:#faf8f4; border-radius:24px; padding:24px; height:fit-content; position:sticky; top:100px; }
+        .summary-row { display:flex; justify-content:space-between; margin:16px 0; }
+        .total-row { font-size:20px; font-weight:700; border-top:2px solid #ddd; padding-top:16px; margin-top:16px; }
+        .checkout-btn { width:100%; margin-top:24px; background:#2c3e2f; color:white; border:none; padding:14px; border-radius:40px; font-weight:600; cursor:pointer; }
+        .empty-cart { text-align:center; padding:60px; background:#faf8f4; border-radius:24px; }
+        .btn { display:inline-block; background:#2c3e2f; color:white; padding:12px 28px; border-radius:40px; text-decoration:none; }
+        .footer { background:#1e1e2a; color:#ccc; padding:48px 0 24px; margin-top:60px; }
+        .footer-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:32px; }
+        .footer h4 { color:white; margin-bottom:20px; }
+        .footer a { color:#bbb; text-decoration:none; display:block; margin-bottom:12px; }
+        @media (max-width:768px) {
+            .nav-links { display:none; width:100%; flex-direction:column; align-items:flex-start; gap:16px; padding:20px 0; margin-left:0; }
+            .nav-links.active { display:flex; }
+            .mobile-menu-btn { display:block; }
+            .cart-item { flex-direction:column; align-items:flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="container">
+        <div class="navbar">
+            <a href="/" class="logo">Mebel<span>Style</span></a>
+            <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+            <div class="nav-links" id="navLinks">
+                <a href="/">Главная</a>
+                <a href="/catalog.html">Каталог</a>
+                <a href="/sales.html">Акции</a>
+                <a href="/contacts.html">Контакты</a>
+                <a href="/cart.html" class="cart-icon">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span class="cart-count" id="cartCount">0</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main>
+    <div class="container cart-container" id="cartContainer"></div>
+</main>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div><h4>MebelStyle</h4><p>Современная мебель из массива и экокожи.</p></div>
+            <div><h4>Каталог</h4><a href="/catalog.html?category=divan">Диваны</a><a href="/catalog.html?category=kreslo">Кресла</a><a href="/catalog.html?category=table">Столы</a><a href="/catalog.html?category=cabinet">Шкафы</a></div>
+            <div><h4>Помощь</h4><a href="#">Доставка</a><a href="#">Оплата</a><a href="#">Возврат</a></div>
+            <div><h4>Связь</h4><a href="#"><i class="fab fa-telegram"></i> Telegram</a><a href="#"><i class="fab fa-whatsapp"></i> WhatsApp</a></div>
+        </div>
+        <p style="text-align:center; margin-top:48px;">© 2025 MebelStyle — интернет-магазин мебели</p>
+    </div>
+</footer>
+
+<script>
+    let cart = [];
+    let allProducts = []; // товары с актуальными остатками с сервера
+
+    // Загрузка списка товаров с сервера (для проверки остатков)
+    async function loadProductsStock() {
+        try {
+            const response = await fetch('/api/products');
+            allProducts = await response.json();
+        } catch(e) {
+            console.error('Ошибка загрузки товаров:', e);
+        }
+    }
+
+    function loadCart() {
+        const saved = localStorage.getItem('furnitureCart');
+        if (saved) cart = JSON.parse(saved);
+        else cart = [];
+        syncCartWithStock(); // удалить товары, которых нет или остаток 0
+        updateCartCounter();
+        renderCart();
+    }
+
+    // Синхронизация корзины с актуальными остатками (удалить недоступные товары, скорректировать количество)
+    function syncCartWithStock() {
+        let changed = false;
+        cart = cart.filter(item => {
+            const product = allProducts.find(p => p.id === item.id);
+            if (!product || product.stock <= 0) {
+                changed = true;
+                return false;
+            }
+            if (item.quantity > product.stock) {
+                item.quantity = product.stock;
+                changed = true;
+            }
+            return true;
+        });
+        if (changed) saveCart();
+    }
+
+    function saveCart() {
+        localStorage.setItem('furnitureCart', JSON.stringify(cart));
+        updateCartCounter();
+    }
+
+    function updateCartCounter() {
+        const totalItems = cart.reduce((sum, item) => sum + (item.quantity || 0), 0);
+        const span = document.getElementById('cartCount');
+        if (span) span.innerText = totalItems;
+    }
+
+    async function increaseQuantity(productId) {
+        // Ждём актуальные остатки (на случай, если ещё не загружены)
+        if (allProducts.length === 0) await loadProductsStock();
+        const product = allProducts.find(p => p.id === productId);
+        if (!product) return;
+        const item = cart.find(i => i.id === productId);
+        if (item && item.quantity < product.stock) {
+            item.quantity++;
+            saveCart();
+            renderCart();
+        } else if (item && item.quantity >= product.stock) {
+            alert(`❌ Нельзя добавить больше ${product.stock} шт. товара "${product.name}"`);
+        }
+    }
+
+    function decreaseQuantity(productId) {
+        const item = cart.find(i => i.id === productId);
+        if (item && item.quantity > 1) {
+            item.quantity--;
+            saveCart();
+            renderCart();
+        } else if (item && item.quantity === 1) {
+            removeFromCart(productId);
+        }
+    }
+
+    function removeFromCart(productId) {
+        cart = cart.filter(item => item.id !== productId);
+        saveCart();
+        renderCart();
+    }
+
+    function getTotalPrice() {
+        return cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    }
+
+    function renderCart() {
+        const container = document.getElementById('cartContainer');
+        if (!container) return;
+        if (cart.length === 0) {
+            container.innerHTML = `
+                <div class="empty-cart">
+                    <i class="fas fa-shopping-bag" style="font-size:64px; color:#ccc; margin-bottom:20px;"></i>
+                    <h2>Ваша корзина пуста</h2>
+                    <p>Добавьте товары из каталога</p>
+                    <a href="/catalog.html" class="btn">Перейти в каталог</a>
+                </div>
+            `;
+            return;
+        }
+        let itemsHtml = '';
+        cart.forEach(item => {
+            itemsHtml += `
+                <div class="cart-item">
+                    <img class="cart-item-img" src="${item.img || ''}" alt="${item.name}">
+                    <div class="cart-item-info">
+                        <div class="cart-item-title">${item.name}</div>
+                        <div class="cart-item-price">${item.price.toLocaleString()} ₽</div>
+                        <div class="cart-item-actions">
+                            <button class="quantity-btn" onclick="decreaseQuantity(${item.id})">-</button>
+                            <span class="item-quantity">${item.quantity}</span>
+                            <button class="quantity-btn" onclick="increaseQuantity(${item.id})">+</button>
+                            <button class="remove-btn" onclick="removeFromCart(${item.id})"><i class="fas fa-trash-alt"></i></button>
+                        </div>
+                    </div>
+                    <div style="font-weight:600; min-width:100px; text-align:right;">${(item.price * item.quantity).toLocaleString()} ₽</div>
+                </div>
+            `;
+        });
+        const total = getTotalPrice();
+        const delivery = total >= 50000 ? 0 : 500;
+        const totalWithDelivery = total + delivery;
+        container.innerHTML = `
+            <h1 class="cart-title">Корзина</h1>
+            <div class="cart-grid">
+                <div class="cart-items">${itemsHtml}</div>
+                <div class="cart-summary">
+                    <h3>Итого</h3>
+                    <div class="summary-row"><span>Товары (${cart.reduce((s,i)=>s+i.quantity,0)} шт.)</span><span>${total.toLocaleString()} ₽</span></div>
+                    <div class="summary-row"><span>Доставка</span><span>${delivery === 0 ? '0 ₽' : '500 ₽'}</span></div>
+                    <div class="summary-row total-row"><span>К оплате</span><span>${totalWithDelivery.toLocaleString()} ₽</span></div>
+                    <button class="checkout-btn" onclick="openCheckoutModal()">Оформить заказ</button>
+                </div>
+            </div>
+        `;
+    }
+
+    // Модальное окно оформления заказа (оставляем как было)
+    function openCheckoutModal() {
+        if (cart.length === 0) { alert('Корзина пуста'); return; }
+        let modal = document.getElementById('checkoutModal');
+        if (!modal) {
+            modal = document.createElement('div');
+            modal.id = 'checkoutModal';
+            modal.style.cssText = 'display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; justify-content:center; align-items:center;';
+            modal.innerHTML = `
+                <div style="background:white; border-radius:24px; max-width:600px; width:90%; max-height:85vh; overflow-y:auto; padding:32px;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:24px;">
+                        <h2>Оформление заказа</h2>
+                        <span style="font-size:28px; cursor:pointer;" onclick="closeCheckoutModal()">&times;</span>
+                    </div>
+                    <div id="cartPreview"></div>
+                    <form id="orderForm">
+                        <div style="margin-bottom:20px;"><label>ФИО *</label><input type="text" id="fullName" required style="width:100%; padding:12px; border-radius:12px; border:1px solid #ddd;"></div>
+                        <div style="margin-bottom:20px;"><label>Телефон *</label><input type="tel" id="phone" required style="width:100%; padding:12px; border-radius:12px; border:1px solid #ddd;"></div>
+                        <div style="margin-bottom:20px;"><label>Email</label><input type="email" id="email" style="width:100%; padding:12px; border-radius:12px; border:1px solid #ddd;"></div>
+                        <div style="margin-bottom:20px;"><label>Адрес доставки *</label><textarea id="address" rows="2" required style="width:100%; padding:12px; border-radius:12px; border:1px solid #ddd;"></textarea></div>
+                        <div style="margin-bottom:20px;"><label>Город</label><input type="text" id="city" style="width:100%; padding:12px; border-radius:12px; border:1px solid #ddd;"></div>
+                        <div style="margin-bottom:20px;"><label>Комментарий</label><textarea id="comment" rows="2" style="width:100%; padding:12px; border-radius:12px; border:1px solid #ddd;"></textarea></div>
+                        <div id="modalTotal" style="font-size:20px; font-weight:700; text-align:right; margin:20px 0;"></div>
+                        <button type="submit" style="width:100%; background:#2c3e2f; color:white; padding:14px; border-radius:40px; border:none; cursor:pointer;">Подтвердить заказ</button>
+                    </form>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+        const total = getTotalPrice();
+        const cartPreviewDiv = document.getElementById('cartPreview');
+        cartPreviewDiv.innerHTML = `<div>${cart.map(item => `<div>${item.name} x ${item.quantity} — ${(item.price * item.quantity).toLocaleString()} ₽</div>`).join('')}</div>`;
+        document.getElementById('modalTotal').innerHTML = `Итого: ${total.toLocaleString()} ₽`;
+        modal.style.display = 'flex';
+        const form = document.getElementById('orderForm');
+        const newForm = form.cloneNode(true);
+        form.parentNode.replaceChild(newForm, form);
+        newForm.addEventListener('submit', submitOrder);
+    }
+
+    function closeCheckoutModal() {
+        const modal = document.getElementById('checkoutModal');
+        if (modal) modal.style.display = 'none';
+    }
+
+    async function submitOrder(e) {
+        e.preventDefault();
+        const totalAmount = getTotalPrice();
+        const orderData = {
+            customer: {
+                fullName: document.getElementById('fullName').value,
+                phone: document.getElementById('phone').value,
+                email: document.getElementById('email').value,
+                address: document.getElementById('address').value,
+                city: document.getElementById('city').value,
+                comment: document.getElementById('comment').value
+            },
+            items: cart.map(item => ({ id: item.id, name: item.name, quantity: item.quantity, price: item.price })),
+            totalAmount: totalAmount
+        };
+        try {
+            const response = await fetch('/api/orders', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(orderData)
+            });
+            const result = await response.json();
+            if (result.success) {
+                alert(`✅ Заказ оформлен!\nНомер: ${result.orderNumber}`);
+                cart = [];
+                saveCart();
+                closeCheckoutModal();
+                renderCart();
+                updateCartCounter();
+            } else {
+                alert(`❌ Ошибка: ${result.error || 'Не удалось оформить заказ'}`);
+            }
+        } catch (error) {
+            console.error(error);
+            alert('❌ Ошибка сервера при оформлении заказа');
+        }
+    }
+
+    function initMobileMenu() {
+        const btn = document.getElementById('mobileMenuBtn');
+        const nav = document.getElementById('navLinks');
+        if (btn && nav) btn.addEventListener('click', () => nav.classList.toggle('active'));
+    }
+
+    window.onclick = function(event) {
+        const modal = document.getElementById('checkoutModal');
+        if (event.target === modal) closeCheckoutModal();
+    };
+
+    // Инициализация
+    (async function init() {
+        await loadProductsStock();
+        loadCart();
+        initMobileMenu();
+    })();
+</script>
+</body>
+</html>
